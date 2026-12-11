@@ -1,11 +1,17 @@
 export type Transaction = {
     id: string;
+    title: string;
     memo: string | null;
     amount: number;
-    type: "income" | "expense";
+    type: "income" | "expense" | "transfer" | "startingBalance";
+    direction: "inflow" | "outflow";
+    accountId: string;
+    categoryId: string | null;
+    transferAccountId: string | null;
+    transferTransactionId: string | null;
+    debtTransactionType: string | null;
     category: string;
     date: string;
-    
 };
 
 export type Budget = {

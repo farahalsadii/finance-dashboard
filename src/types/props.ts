@@ -1,7 +1,8 @@
 export type budgetChartProps = {
+    income: number;
     expenses: number;
+    debtPayments: number;
     remaining: number;
-    budget: number;
 };
 
 export type expensesChartProps = {
@@ -32,11 +33,16 @@ export type BudgetTransactionsResponse = {
     data: {
         transactions: {
             id: string;
+            account_id: string;
             payee_name: string | null;
             date: string;
             amount_currency: number;
+            category_id: string | null;
             category_name: string | null;
             memo: string | null;
+            transfer_account_id: string | null;
+            transfer_transaction_id: string | null;
+            debt_transaction_type: string | null;
         }[];
     };
 };
