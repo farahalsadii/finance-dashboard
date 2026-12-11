@@ -31,7 +31,7 @@ function Transactions() {
     };
 
     const formatAmount = (transaction: Transaction) => {
-        const sign = transaction.type === "income" ? "+" : "-";
+        const sign = transaction.direction === "inflow" ? "+" : "-";
 
         return `${sign}$${transaction.amount.toLocaleString(
             "en-US",
@@ -79,7 +79,9 @@ function Transactions() {
                                 <td className={
                                     transaction.type === "income"
                                         ? "income-amount"
-                                        : "expense-amount"
+                                        : transaction.type === "expense"
+                                            ? "expense-amount"
+                                            : undefined
                                 }>
                                     {formatAmount(transaction)}
                                 </td>

@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getTransactions } from "../services/transactionService";
-import { getMonthlyBudgets } from "../services/budgetService";
 import { getDebts } from "../services/debtService";
 import ExpensesChart from "../components/expensesChart";
 import MonthlyBudgetChart from "../components/monthlyBudgetChart";
@@ -17,10 +16,6 @@ function Overview() {
         queryKey: ["transactions", planId],
         queryFn: getTransactions
     });
-    const budgetsQuery = useQuery({
-        queryKey: ["monthly-budgets", planId, selectedMonth],
-        queryFn: () => getMonthlyBudgets(planId, selectedMonth)
-    });
     const debtsQuery = useQuery({
         queryKey: ["debts", planId],
         queryFn: () => getDebts()
@@ -28,7 +23,6 @@ function Overview() {
 
     if (
         transactionsQuery.isPending ||
-        budgetsQuery.isPending ||
         debtsQuery.isPending
     ) {
         return <p>Loading overview...</p>;
@@ -36,14 +30,12 @@ function Overview() {
 
     if (
         transactionsQuery.isError ||
-        budgetsQuery.isError ||
         debtsQuery.isError
     ) {
         return <p>Unable to load financial data.</p>;
     }
 
     const transactions = transactionsQuery.data;
-    const budgets = budgetsQuery.data.categories;
     const debts = debtsQuery.data;
     
     // Get transactions for the selected month
@@ -56,21 +48,41 @@ function Overview() {
         .filter(transaction => transaction.type === "income")
         .reduce((total, transaction) => total + transaction.amount, 0);
 
+    const debtAccountIds = new Set(debts.map(debt => debt.id));
+    const taggedDebtPayments = monthlyTransactions.filter(
+        transaction =>
+            transaction.debtTransactionType === "payment" &&
+            (debtAccountIds.has(transaction.accountId) ||
+                (transaction.transferAccountId !== null &&
+                    debtAccountIds.has(transaction.transferAccountId)))
+    );
+    const taggedPaymentIds = new Set(
+        taggedDebtPayments.map(transaction => transaction.id)
+    );
+    const linkedDebtTransfers = monthlyTransactions.filter(
+        transaction =>
+            transaction.type === "transfer" &&
+            transaction.direction === "outflow" &&
+            transaction.transferAccountId !== null &&
+            debtAccountIds.has(transaction.transferAccountId) &&
+            (transaction.transferTransactionId === null ||
+                !taggedPaymentIds.has(transaction.transferTransactionId))
+    );
+    const monthlyDebtPayments = [
+        ...taggedDebtPayments,
+        ...linkedDebtTransfers
+    ].reduce(
+        (total, transaction) => total + transaction.amount,
+        0
+    );
+
     // Calculate monthly expenses
     const monthlyExpenses = monthlyTransactions
         .filter(transaction => transaction.type === "expense")
         .reduce((total, transaction) => total + transaction.amount, 0);
 
-    const monthlyBudget = budgets.reduce(
-        (total, budget) => total + budget.budgeted_currency,
-        0
-    );
-
-    const remainingBudget = budgets.reduce(
-        (total, budget) => total + budget.balance_currency,
-        0
-    );
-
+    const remainingBudget =
+        monthlyIncome - monthlyExpenses - monthlyDebtPayments;
 
     // Calculate all outstanding debt
     const totalDebt = debts.reduce(
@@ -119,6 +131,11 @@ function Overview() {
                 </div>
 
                 <div className="summary-card">
+                    <h3>Monthly Debt Payments</h3>
+                    <h2>${monthlyDebtPayments.toLocaleString()}</h2>
+                </div>
+
+                <div className="summary-card">
                     <h3>Remaining Budget</h3>
                     <h2>${remainingBudget.toLocaleString()}</h2>
                 </div>
@@ -137,9 +154,10 @@ function Overview() {
     />
 
     <MonthlyBudgetChart
+        income={monthlyIncome}
         expenses={monthlyExpenses}
+        debtPayments={monthlyDebtPayments}
         remaining={remainingBudget}
-        budget={monthlyBudget}
     />
 </div>
 

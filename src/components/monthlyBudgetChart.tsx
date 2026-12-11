@@ -2,67 +2,66 @@
 import type { budgetChartProps } from "../types/props";
 
 function MonthlyBudgetChart({
+    income,
     expenses,
-    remaining,
-    budget
+    debtPayments,
+    remaining
 }: budgetChartProps) {
 
-    const expensesPercentage = budget > 0
-        ? (expenses / budget) * 100
+    const expensesPercentage = income > 0
+        ? (expenses / income) * 100
         : 0;
-
-    const progressWidth = Math.min(expensesPercentage, 100);
-
-    const overBudget = Math.max(expenses - budget, 0);
+    const debtPaymentsPercentage = income > 0
+        ? (debtPayments / income) * 100
+        : 0;
 
     return (
         <div className="chart-card">
-            <h2>Monthly Budget</h2>
+            <h2>Monthly Cash Flow</h2>
 
-            {/* Monthly expenses */}
             <div className="budget-progress">
                 <div className="budget-label">
-                    <strong>Expenses</strong>
+                    <strong>Normal Expenses</strong>
                     <span>
-                        ${expenses.toLocaleString()} / ${budget.toLocaleString()}
+                        ${expenses.toLocaleString()} / ${income.toLocaleString()} income
                     </span>
                 </div>
 
                 <div className="progress-track">
                     <div
-                        className={`progress-fill ${
-                            expensesPercentage > 100
-                                ? "over-budget-fill"
-                                : "expenses-fill"
-                        }`}
-                        style={{ width: `${progressWidth}%` }}
+                        className="progress-fill expenses-fill"
+                        style={{ width: `${Math.min(expensesPercentage, 100)}%` }}
                     />
                 </div>
 
                 <span className="percentage">
-                    {expensesPercentage.toFixed(1)}% spent
+                    {expensesPercentage.toFixed(1)}% of income
                 </span>
-
-                {overBudget > 0 && (
-                    <p className="over-budget-message">
-                        Over budget by ${overBudget.toLocaleString()}
-                    </p>
-                )}
             </div>
 
-            {/* Currently available balance */}
             <div className="budget-progress">
                 <div className="budget-label">
-                    <strong>Available Balance</strong>
+                    <strong>Debt Payments</strong>
                     <span>
-                        ${remaining.toLocaleString()}
+                        ${debtPayments.toLocaleString()} / ${income.toLocaleString()} income
                     </span>
                 </div>
 
-                <p className="available-description">
-                    Current available balance across budget categories.
-                    May include money carried over from previous months.
-                </p>
+                <div className="progress-track">
+                    <div
+                        className="progress-fill remaining-fill"
+                        style={{ width: `${Math.min(debtPaymentsPercentage, 100)}%` }}
+                    />
+                </div>
+
+                <span className="percentage">
+                    {debtPaymentsPercentage.toFixed(1)}% of income
+                </span>
+            </div>
+
+            <div className="budget-label">
+                <strong>Remaining after expenses and debt payments</strong>
+                <strong>${remaining.toLocaleString()}</strong>
             </div>
         </div>
     );
