@@ -2,9 +2,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { getTransactions } from "../services/transactionService";
 import type { Transaction } from "../types/finance";
+import { useState } from "react";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 // import "./Transactions.css";
 
 function Transactions() {
+    const [startDate, setStartDate] = useState<Date | null>(null);
+    const [endDate, setEndDate] = useState<Date | null>(null);
+    const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+
     const planId = import.meta.env.VITE_YNAB_PLAN_ID;
     const transactionsQuery = useQuery({
         queryKey: ["transactions", planId],
@@ -15,10 +22,7 @@ function Transactions() {
     if (transactionsQuery.isError) return <p>Failed to fetch transactions: {transactionsQuery.error.message}</p>;
 
     const transactions = transactionsQuery.data;
-    const sortedTransactions = [...transactions].sort(
-        (a, b) => b.date.localeCompare(a.date)
-    );
-
+ 
     const formatDate = (date: string) => {
         return new Date(date + "T00:00:00").toLocaleDateString(
             "en-US",
@@ -29,7 +33,16 @@ function Transactions() {
             }
         );
     };
+    const filterTransactions = transactions.filter((transaction) => {
+        const transactionDate = new Date(transaction.date + "T00:00:00");
 
+        const isWithinDateRange =
+            (!startDate || transactionDate >= startDate) &&
+            (!endDate || transactionDate <= endDate);
+        const isCategoryMatch = !selectedCategory || transaction.category === selectedCategory;
+
+        return isWithinDateRange && isCategoryMatch;
+    });
     const formatAmount = (transaction: Transaction) => {
         const sign = transaction.direction === "inflow" ? "+" : "-";
 
@@ -48,7 +61,45 @@ function Transactions() {
                     <p>View and filter your income and expenses.</p>
                 </div>
             </div>
+            <div className="filter-group">
+            <div className="filter-date-range">
+                <label htmlFor="date-range">Date Range:</label>
 
+                <DatePicker
+                    selectsRange
+                    startDate={startDate}
+                    endDate={endDate}
+                    onChange={(dates) => {
+                        const [start, end] = dates;
+                        setStartDate(start);
+                        setEndDate(end);
+                    }}
+                    dateFormat="MMM d, yyyy"
+                    placeholderText="Select date range"
+                    className="date-range-input"
+                    id="date-range"
+                    isClearable
+                />
+            </div>
+            <div className="category-filter">
+                <label htmlFor="category-filter">Category:</label>
+
+                <select
+                    id="category-filter"
+                    className="category-select"
+                    value={selectedCategory ?? ""}
+                    onChange={(e) => setSelectedCategory(e.target.value || null)}
+                >
+                    <option value="">All Categories</option>
+
+                    {Array.from(new Set(transactions.map(t => t.category))).map(category => (
+                        <option key={category} value={category}>
+                            {category}
+                        </option>
+                    ))}
+                </select>
+            </div>
+            </div>
             <div className="transactions-table-container">
                 <table className="transactions-table">
 
@@ -62,7 +113,7 @@ function Transactions() {
                     </thead>
 
                     <tbody>
-                        {sortedTransactions.map(transaction => (
+                        {filterTransactions.map(transaction => (
                             <tr key={transaction.id}>
                                 <td>{formatDate(transaction.date)}</td>
 
@@ -91,7 +142,7 @@ function Transactions() {
 
                 </table>
 
-                {transactions.length === 0 && (
+                {filterTransactions.length === 0 && (
                     <p className="empty-transactions">
                         No transactions found.
                     </p>

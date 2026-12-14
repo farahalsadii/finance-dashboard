@@ -12,10 +12,12 @@ export type expensesChartProps = {
     }[];
     total: number;
 };
+
 export type StatusProps = {
-  status: 'loading' | 'success' | 'error' | 'idle';
-  error: string | null;
+    status: 'loading' | 'success' | 'error' | 'idle';
+    error: string | null;
 };
+
 export type BudgetAccountsResponse = {
     data: {
         accounts: {
@@ -26,6 +28,20 @@ export type BudgetAccountsResponse = {
             balance_currency: number;
             debt_minimum_payments?: Record<string, number>;
             debt_interest_rates?: Record<string, number>;
+            amount_currency?: number;
+        }[];
+    };
+};
+
+export type BudgetScheduledTransactionsResponse = {
+    data: {
+        scheduled_transactions: {
+            id: string;
+            amount_currency: number;
+            date_first: string;
+            date_next: string;
+            account_id: string;
+            transfer_account_id: string | null;
         }[];
     };
 };
@@ -43,6 +59,7 @@ export type BudgetTransactionsResponse = {
             transfer_account_id: string | null;
             transfer_transaction_id: string | null;
             debt_transaction_type: string | null;
+
         }[];
     };
 };

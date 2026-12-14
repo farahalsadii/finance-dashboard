@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getDebts } from "../services/debtService";
+import { getDebtNextPayments, getDebts } from "../services/debtService";
 // import "./Debts.css";
 
 function Debts() {
@@ -9,10 +9,22 @@ function Debts() {
         queryFn: () => getDebts()
     });
 
+    const nextPaymentsQuery = useQuery({
+        queryKey: ["nextDebtPayments", planId],
+        queryFn: () => getDebtNextPayments()
+    });
+
     if (debtsQuery.isPending) return <p>Loading debts...</p>;
     if (debtsQuery.isError) return <p>Failed to fetch debts: {debtsQuery.error.message}</p>;
+    if (nextPaymentsQuery.isPending) {
+        return <p>Loading upcoming payments...</p>;
+    }
 
+    if (nextPaymentsQuery.isError) {
+        return <p>Failed to fetch payments: {nextPaymentsQuery.error.message}</p>;
+    }
     const debts = debtsQuery.data;
+    const nextPayments = nextPaymentsQuery.data;
 
     const totalDebt = debts.reduce(
         (total, debt) => total + debt.remainingAmount,
@@ -51,7 +63,15 @@ function Debts() {
                                     )}
                                 </td>
 
-                                <td>—</td>
+                                <td>
+                                    {nextPayments
+                                        .filter((payment) =>
+                                            payment.account_id === debt.id ||
+                                            payment.transfer_account_id === debt.id
+                                        )
+                                        .sort((a, b) => a.date_next.localeCompare(b.date_next))[0]
+                                        ?.date_next ?? "N/A"}
+                                </td>
 
                                 <td className="payment-amount">
                                     ${debt.paymentAmount.toLocaleString(

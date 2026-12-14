@@ -147,7 +147,7 @@ function Overview() {
 
             </div>
 
-            <div className="overview-charts">
+            <div className="overview-charts">    
     <ExpensesChart
         data={expensesChartData}
         total={monthlyExpenses}

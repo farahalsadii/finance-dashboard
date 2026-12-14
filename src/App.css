@@ -538,10 +538,111 @@ body {
     font-weight: 600;
 }
 
+.category-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 220px;
+}
+
+.category-filter label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.category-select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #374151;
+    font-size: 14px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.category-select:hover {
+    border-color: #9ca3af;
+}
+
+.category-select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
 .available-description {
     color: #64748b;
     font-size: 12px;
     margin-top: 8px;
+}
+.date-range-input {
+    width: 280px;
+    padding: 10px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #374151;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.date-range-input:hover {
+    border-color: #9ca3af;
+}
+
+.date-range-input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+.filter-date-range {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 420px;
+}
+
+.filter-date-range label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+}
+.filter-group {
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+    margin: 24px 0;
+    flex-wrap: wrap;
+}
+
+.category-select,
+.date-range-input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #374151;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.category-select:hover,
+.date-range-input:hover {
+    border-color: #9ca3af;
+}
+
+.category-select:focus,
+.date-range-input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
 }
 @media (max-width: 768px) {
     .overview-charts {

@@ -1,6 +1,6 @@
 import budgetApi from "./budgetApi";
-import type { Debt } from "../types/finance";
-import type { BudgetAccountsResponse } from "../types/props";
+import type { Debt, ScheduledTransaction } from "../types/finance";
+import type { BudgetAccountsResponse, BudgetScheduledTransactionsResponse } from "../types/props";
 
 
 
@@ -29,6 +29,16 @@ export async function getDebts(month?: string): Promise<Debt[]> {
                 (account.debt_minimum_payments?.[monthKey] ?? 0) / 1000,
 
             interestRate:
-                account.debt_interest_rates?.[monthKey] ?? null
+                account.debt_interest_rates?.[monthKey] ?? null,
+          
         }));
+}
+
+export async function getDebtNextPayments(): Promise<ScheduledTransaction[]> {
+    const planId = import.meta.env.VITE_YNAB_PLAN_ID;
+
+    const response = await budgetApi.get<BudgetScheduledTransactionsResponse>(
+        `/plans/${planId}/scheduled_transactions`
+    );
+    return response.data.data.scheduled_transactions;
 }

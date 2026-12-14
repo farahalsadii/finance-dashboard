@@ -40,3 +40,11 @@ export type ExchangeRate = {
     quote: string;
     rate: number;
 };
+export type ScheduledTransaction = {
+    id: string;
+    amount_currency: number;
+    date_first: string;
+    date_next: string;
+    account_id: string;
+    transfer_account_id: string | null;
+};
